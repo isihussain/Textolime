@@ -33,6 +33,9 @@ def main():
     temp=pathlib.Path(temp);site=temp/'site';shutil.copytree(ROOT/'example',site);shutil.copytree(ROOT/'cms',site/'editor')
     private=temp/'private';private.mkdir()
     subprocess.run([PHP,*PHP_ARGS,str(ROOT/'bin/install.php'),str(site/'editor'),str(private/'data')],input=(PASSWORD+'\n').encode(),check=True)
+    update_cache=private/'data'/'release-check.json'
+    def seed_update(tag):update_cache.write_text(json.dumps({'attempted':int(time.time()),'checked':int(time.time()),'ok':True,'tag':tag}))
+    seed_update('v2.0.0-beta.2')
     (temp/'outside.txt').write_text('private');(site/'escape.txt').symlink_to(temp/'outside.txt')
     (site/'hard.txt').hardlink_to(temp/'outside.txt');(site/'.env').write_text('SECRET=fixture');(site/'hidden.php.jpg').write_text('not allowed')
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
@@ -45,9 +48,12 @@ def main():
           except OSError: time.sleep(.05)
         else:raise RuntimeError('Server unavailable')
         check('anonymous read rejected',c.call('read',{'path':'index.html'})[0]==401)
+        check('anonymous update-check rejected',c.call('update-status')[0]==401)
         check('invalid CSRF rejected',c.call('login',{'password':PASSWORD},False)[0]==403)
         check('wrong password rejected',c.call('login',{'password':'incorrect'})[0]==401)
         c.login()
+        check('update check requires CSRF',c.call('update-status',{},False)[0]==403)
+        code,release=c.call('update-status');check('authenticated update status',code==200 and release['available'] and release['latest']=='v2.0.0-beta.2')
         check('files exclude private, editor, executable and linked objects', {x['path'] for x in c.call('files')[1]['files']}=={'index.html','site.css','site.js','sample-one.png','sample-two.png'})
         for path in ['../outside.txt','.env','escape.txt','hard.txt','editor/index.php','hidden.php.jpg','/etc/passwd']:
             check('protected path: '+path,c.call('read',{'path':path})[0]>=400)
@@ -83,6 +89,8 @@ def main():
             b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN','/usr/bin/chromium'),args=['--no-sandbox'])
             page=b.new_page(viewport={'width':1420,'height':900});page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('https://**/*',lambda r:r.abort())
             page.goto(base);page.locator('#password').fill(PASSWORD);page.get_by_role('button',name='Sign in',exact=True).click();page.locator('#files button').filter(has_text='index.html').click();check('canonical upstream attribution present',page.locator('#project-credit a').get_attribute('href')=='https://github.com/isihussain/Textolime')
+            expect(page.locator('#update-badge')).to_be_visible();check('update notification visible',page.locator('#update-badge').get_attribute('href')=='https://github.com/isihussain/Textolime/releases/tag/v2.0.0-beta.2')
+            seed_update('v2.0.0-beta.1');page.locator('#check-update').click();expect(page.locator('#update-note')).to_have_text('You’re up to date.');check('no bogus upgrade when current',page.locator('#update-badge').is_hidden())
             frame=page.frame_locator('#preview');frame.locator('h1').wait_for()
             check('local Textolime logo loads',page.locator('.identity img.mark').evaluate('(e)=>e.complete && e.naturalWidth>0'))
             check('local Font Awesome icon masks render',page.locator('#visual .fa-eye').evaluate('(e)=>getComputedStyle(e).maskImage.startsWith("url(") && e.getBoundingClientRect().width>0'))

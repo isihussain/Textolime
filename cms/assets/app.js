@@ -23,9 +23,29 @@ async function api(op,data={},form=false){
 }
 async function run(fn){try{await fn()}catch(e){notice(e.message,true)}}
 function showAuthenticated(yes){$('login').hidden=yes;$('workspace').hidden=!yes;$('signout').hidden=!yes}
-async function init(){const r=await api('status');state.csrf=r.csrf;showAuthenticated(r.authenticated);notice(r.authenticated?'Ready':'Sign in required');if(r.authenticated)await refresh()}
+let checkingUpdate=false;
+async function checkUpdates(){
+ if(checkingUpdate)return;checkingUpdate=true;$('check-update').disabled=true;
+ const note=$('update-note'),link=$('update-link'),badge=$('update-badge');
+ try {
+  const r=await api('update-status');
+  $('installed-version').textContent=r.installed;
+  note.classList.toggle('update-available',!!r.available);
+  link.hidden=true;badge.hidden=true;
+  if(r.available && typeof r.latest==='string' && /^v?\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/.test(r.latest)){
+    note.textContent='Update available: '+r.latest+(r.state==='unavailable'?' (last successful check)':'');
+    link.href='https://github.com/isihussain/Textolime/releases/tag/'+encodeURIComponent(r.latest);link.hidden=false;badge.href=link.href;badge.hidden=false;
+  }else if(r.state==='disabled')note.textContent='Automatic checks disabled.';
+  else if(r.state==='current')note.textContent='You’re up to date.';
+  else if(r.state==='no_release')note.textContent='No compatible release found.';
+  else note.textContent='Could not check releases. Try later.';
+ }catch{note.textContent='Could not check releases. Try later.';link.hidden=true;badge.hidden=true;note.classList.remove('update-available')}
+ finally{checkingUpdate=false;$('check-update').disabled=false}
+}
+$('check-update').onclick=checkUpdates;
+async function init(){const r=await api('status');state.csrf=r.csrf;showAuthenticated(r.authenticated);notice(r.authenticated?'Ready':'Sign in required');if(r.authenticated){await refresh();void checkUpdates()}}
 $('login-form').addEventListener('submit',e=>{e.preventDefault();run(async()=>{
- try{const r=await api('login',{password:$('password').value});state.csrf=r.csrf;$('password').value='';$('login-error').textContent='';showAuthenticated(true);await refresh();notice('Ready')}
+ try{const r=await api('login',{password:$('password').value});state.csrf=r.csrf;$('password').value='';$('login-error').textContent='';showAuthenticated(true);await refresh();notice('Ready');void checkUpdates()}
  catch(e){$('login-error').textContent=e.message;$('password').value=''}
 })});
 $('signout').onclick=()=>run(async()=>{if(!leaveDraft())return;await api('logout');location.reload()});

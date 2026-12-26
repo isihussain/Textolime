@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-beta.1 — 2026-12-26
 
 Original Textolime brand mark and wordmark, local Font Awesome Free 6.7.2 SVG icons (CC BY 4.0) throughout the editor and demo, and file-type-specific icons. No CDN or added runtime dependency.
+
+Added authenticated, cached GitHub release checks with compatible beta/stable channels and a link to the official release. No code is downloaded or installed automatically.
 
 ## 1.0.0 — 2026-12-26
 

@@ -1,4 +1,4 @@
-# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v1.0.0
+# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v2.0 Beta
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -10,7 +10,7 @@
 
 ![Textolime visual editor](docs/qa/desktop.png)
 
-A self-hosted, database-free, visual editor for existing static websites. Install the CMS directory inside an existing site and keep your content as ordinary HTML files. No external application API, cloud subscription, activation key or analytics.
+A self-hosted, database-free, visual editor for existing static websites. Install the CMS directory inside an existing site and keep your content as ordinary HTML files. No external application API needed for editing, cloud subscription, activation key or analytics. Optional release checks use the public GitHub API.
 
 ## Features
 - Automatic file discovery; search; preview or edit static HTML, CSS, JavaScript, XML, TXT, JSON and Markdown source.
@@ -75,13 +75,19 @@ Dropping an image file uploads a new randomized asset in the current folder, and
 
 History is stored outside the public root. Each successful mutation stores a previous version and hash; a session's first mutation for each file acts as its restore point. Session rollback has a preflight conflict check and compensating recovery on ordinary write failures; a filesystem/power failure is not a fully transactional multi-file operation. Restore the external backup if necessary. Keep enough disk space. History retention isn't automatically pruned in this initial release.
 
+## Release notifications and upgrading
+
+Version 2.0 Beta checks the official public GitHub Releases list after administrator login; the result is cached privately for 12 hours (15 minutes after a network error). Stable builds consider stable releases only; beta builds also consider prereleases. The outgoing request contains no website URL, installed version, credentials, content or analytics; GitHub receives the ordinary server IP and generic request headers. Disable all release requests by adding `'update_checks' => false` to the returned array in your existing `cms/local.php` (or `editor/local.php`). Editing works offline or when GitHub is unavailable. Live checks require PHP HTTPS streams (allow_url_fopen and a trusted CA store) and outbound access to api.github.com. The static demo does not make release requests.
+
+A new official, published release with a higher semantic version triggers a notification. Commits alone do not. Review the official release notes, download the chosen package, back up your editor, entire site and private storage, then replace the editor application files without replacing `local.php` or private storage. The system never downloads, executes or installs update code automatically. Install the beta on a test copy before production. Existing 1.0 users must install this beta or a later release manually once to receive notifications.
+
 ## Known limitations
 
 - Static HTML only in Visual mode; active PHP/server scripts and hidden/executable files are not editable or uploadable. Use a separately secured developer workflow for PHP.
 - Preview disables scripts, forms and navigation and doesn't execute dynamic layouts or embed video. HTML parsed for visual edits may be normalized by the browser. Raw source mode avoids normalization until a visual edit; back up unusual markup first.
 - Text editing targets leaf elements (no silent replacement of nested markup). Attribute edits are restricted to common non-event attributes; arbitrary editing is available in Source mode for trusted administrators.
 - Images: PNG, JPEG, GIF, WebP; SVG/executable uploads blocked; image limit 8 MiB, static text 2 MiB. File listing is bounded and protected directories/symlinks excluded.
-- Single administrator, no multi-user roles, no arbitrary PHP code editor, no background image editor, no installation wizard, no automatic self-update. No production installation or independent security certification yet. Treat this as the first public release and verify your own hosting environment before use.
+- Single administrator, no multi-user roles, no arbitrary PHP code editor, no background image editor, no installation wizard, no automatic self-update. No production installation or independent security certification yet. Treat this as a beta release and verify your own hosting environment before use.
 - A trusted admin can edit site JavaScript and HTML, so the CMS must not be exposed to untrusted editors. Use least-privilege, HTTPS and trusted hosting. The preview does not guarantee identical output on a live site with scripts enabled.
 - The canonical upstream repository is https://github.com/isihussain/Textolime.
 
@@ -90,6 +96,7 @@ History is stored outside the public root. Each successful mutation stores a pre
 ```bash
 php -l cms/index.php
 php -l cms/lib/Store.php
+php tests/test_updates.php
 php -l bin/install.php
 node --check cms/assets/app.js
 python3 tests/test_cms.py
