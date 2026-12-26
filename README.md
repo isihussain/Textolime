@@ -1,4 +1,4 @@
-# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v2.0 Beta
+# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v2.1 Beta
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -6,7 +6,7 @@
 
 **Canonical upstream:** [github.com/isihussain/Textolime](https://github.com/isihussain/Textolime)
 
-**[Try the live demo](https://isihussain.github.io/Textolime/)** — edit a fictional landing page with no account. Save changes only in the current tab; refresh to reset. No server or browser persistence. The demo is a static simulation of the PHP editor.
+**[Try the live demo](https://isihussain.github.io/Textolime/)** — edit a fictional landing page with no account. Click and type directly in the landing page or use the text inspector. Text changes automatically apply only in the current tab; refresh to reset. No server or browser persistence. The demo is a static simulation of the PHP editor.
 
 ![Textolime visual editor](docs/qa/desktop.png)
 
@@ -14,7 +14,7 @@ A self-hosted, database-free, visual editor for existing static websites. Instal
 
 ## Features
 - Automatic file discovery; search; preview or edit static HTML, CSS, JavaScript, XML, TXT, JSON and Markdown source.
-- Click-to-edit text, selected element attributes, and source selection with highlighting.
+- Inline plain-text editing and synchronized text inspector; debounced text autosave, Undo and Redo. Selected element attributes and source selection with highlighting.
 - Duplicate, move and remove content blocks; changes remain in a draft until Save.
 - Image upload or drag onto an image; swap media between two page images by dragging; external HTTPS image URLs.
 - YouTube/Vimeo embed replacement, including pasted or dragged URL; the preview intentionally does not play embeds.
@@ -69,7 +69,11 @@ Do not allow the editor's private paths to be accessible from a different virtua
 
 ## Using the editor
 
-Choose a file on the left. In Visual mode click a text element, edit the text or attributes and apply. Block movement and duplication operate on sibling blocks; duplicated IDs are removed to avoid duplicate document IDs. The Source mode offers a UTF-8 code editor with highlighted markup and selected element navigation. Click **Save changes** to write the file. Concurrent edits are rejected by SHA-256 comparison.
+Choose a file on the left. In Visual mode, click and type directly in a supported leaf text element of the preview, or change the Text field in the inspector. There is no Apply Text button. After about 850 ms without typing, the CMS saves the text change using the same guarded SHA-256 file-write and private revision history. Undo/Redo restore recent text edits and autosave them in turn. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z work in both text editors; Ctrl/Cmd+Y also redoes. The direct editor accepts plain text, not pasted HTML. Nested markup is protected; edit its leaf text elements or use Source mode.
+
+Text history is bounded to 25 snapshots or 8 MiB and belongs to the open page; navigating away or changing structure/source resets text history. If a source, block, image or attribute change is waiting for manual Save, text changes remain part of that manual draft rather than accidentally publishing the unrelated changes. Conflicts and network failures keep the unsaved draft visible and stop automatic writes. The manual Save button remains available. Existing private revisions can restore earlier saved states.
+
+Choose attributes and apply them explicitly. Block movement and duplication operate on sibling blocks; duplicated IDs are removed to avoid duplicate document IDs. The Source mode offers a UTF-8 code editor with highlighted markup and selected element navigation. Click **Save changes** for other drafts. Concurrent edits are rejected by SHA-256 comparison.
 
 Dropping an image file uploads a new randomized asset in the current folder, and changes the page's draft image. Saving the HTML commits the replacement. An uploaded asset is immediately on disk and has its own history entry; deleting it or restoring its session can remove it. Image swaps exchange src, srcset, sizes, alt and title. External images are links, not server-side downloads. Supported embed hosts are YouTube and Vimeo.
 
@@ -77,7 +81,7 @@ History is stored outside the public root. Each successful mutation stores a pre
 
 ## Release notifications and upgrading
 
-Version 2.0 Beta checks the official public GitHub Releases list after administrator login; the result is cached privately for 12 hours (15 minutes after a network error). Stable builds consider stable releases only; beta builds also consider prereleases. The outgoing request contains no website URL, installed version, credentials, content or analytics; GitHub receives the ordinary server IP and generic request headers. Disable all release requests by adding `'update_checks' => false` to the returned array in your existing `cms/local.php` (or `editor/local.php`). Editing works offline or when GitHub is unavailable. Live checks require PHP HTTPS streams (allow_url_fopen and a trusted CA store) and outbound access to api.github.com. The static demo does not make release requests.
+Version 2.1 Beta checks the official public GitHub Releases list after administrator login; the result is cached privately for 12 hours (15 minutes after a network error). Stable builds consider stable releases only; beta builds also consider prereleases. The outgoing request contains no website URL, installed version, credentials, content or analytics; GitHub receives the ordinary server IP and generic request headers. Disable all release requests by adding `'update_checks' => false` to the returned array in your existing `cms/local.php` (or `editor/local.php`). Editing works offline or when GitHub is unavailable. Live checks require PHP HTTPS streams (allow_url_fopen and a trusted CA store) and outbound access to api.github.com. The static demo does not make release requests.
 
 A new official, published release with a higher semantic version triggers a notification. Commits alone do not. Review the official release notes, download the chosen package, back up your editor, entire site and private storage, then replace the editor application files without replacing `local.php` or private storage. The system never downloads, executes or installs update code automatically. Install the beta on a test copy before production. Existing 1.0 users must install this beta or a later release manually once to receive notifications.
 

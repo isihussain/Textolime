@@ -35,7 +35,7 @@ def main():
     subprocess.run([PHP,*PHP_ARGS,str(ROOT/'bin/install.php'),str(site/'editor'),str(private/'data')],input=(PASSWORD+'\n').encode(),check=True)
     update_cache=private/'data'/'release-check.json'
     def seed_update(tag):update_cache.write_text(json.dumps({'attempted':int(time.time()),'checked':int(time.time()),'ok':True,'tag':tag}))
-    seed_update('v2.0.0-beta.2')
+    seed_update('v2.1.0-beta.2')
     (temp/'outside.txt').write_text('private');(site/'escape.txt').symlink_to(temp/'outside.txt')
     (site/'hard.txt').hardlink_to(temp/'outside.txt');(site/'.env').write_text('SECRET=fixture');(site/'hidden.php.jpg').write_text('not allowed')
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
@@ -53,7 +53,7 @@ def main():
         check('wrong password rejected',c.call('login',{'password':'incorrect'})[0]==401)
         c.login()
         check('update check requires CSRF',c.call('update-status',{},False)[0]==403)
-        code,release=c.call('update-status');check('authenticated update status',code==200 and release['available'] and release['latest']=='v2.0.0-beta.2')
+        code,release=c.call('update-status');check('authenticated update status',code==200 and release['available'] and release['latest']=='v2.1.0-beta.2')
         check('files exclude private, editor, executable and linked objects', {x['path'] for x in c.call('files')[1]['files']}=={'index.html','site.css','site.js','sample-one.png','sample-two.png'})
         for path in ['../outside.txt','.env','escape.txt','hard.txt','editor/index.php','hidden.php.jpg','/etc/passwd']:
             check('protected path: '+path,c.call('read',{'path':path})[0]>=400)
@@ -89,8 +89,8 @@ def main():
             b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN','/usr/bin/chromium'),args=['--no-sandbox'])
             page=b.new_page(viewport={'width':1420,'height':900});page.set_default_timeout(8000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.route('https://**/*',lambda r:r.abort())
             page.goto(base);page.locator('#password').fill(PASSWORD);page.get_by_role('button',name='Sign in',exact=True).click();page.locator('#files button').filter(has_text='index.html').click();check('canonical upstream attribution present',page.locator('#project-credit a').get_attribute('href')=='https://github.com/isihussain/Textolime')
-            expect(page.locator('#update-badge')).to_be_visible();check('update notification visible',page.locator('#update-badge').get_attribute('href')=='https://github.com/isihussain/Textolime/releases/tag/v2.0.0-beta.2')
-            seed_update('v2.0.0-beta.1');page.locator('#check-update').click();expect(page.locator('#update-note')).to_have_text('You’re up to date.');check('no bogus upgrade when current',page.locator('#update-badge').is_hidden())
+            expect(page.locator('#update-badge')).to_be_visible();check('update notification visible',page.locator('#update-badge').get_attribute('href')=='https://github.com/isihussain/Textolime/releases/tag/v2.1.0-beta.2')
+            seed_update('v2.1.0-beta.1');page.locator('#check-update').click();expect(page.locator('#update-note')).to_have_text('You’re up to date.');check('no bogus upgrade when current',page.locator('#update-badge').is_hidden())
             frame=page.frame_locator('#preview');frame.locator('h1').wait_for()
             check('local Textolime logo loads',page.locator('.identity img.mark').evaluate('(e)=>e.complete && e.naturalWidth>0'))
             check('local Font Awesome icon masks render',page.locator('#visual .fa-eye').evaluate('(e)=>getComputedStyle(e).maskImage.startsWith("url(") && e.getBoundingClientRect().width>0'))
@@ -98,9 +98,19 @@ def main():
             check('preview loaded HTML',frame.locator('h1').inner_text().startswith('Beautiful spaces'))
             check('preview scripts blocked',frame.locator('html').get_attribute('data-demo-script') is None)
             check('relative image loads',frame.locator('img').first.evaluate('(e)=>e.complete && e.naturalWidth>0'))
-            frame.locator('h1').click();page.locator('#element-text').fill('New heading from visual editor');page.locator('#apply-text').click()
+            frame.locator('h1').click();page.locator('#element-text').fill('New heading from visual editor')
             frame.locator('h1',has_text='New heading').wait_for();check('visual text edited',frame.locator('h1').inner_text()=='New heading from visual editor')
+            expect(page.locator('#status')).to_have_text('Text autosaved');check('side inspector autosaves to disk without Apply','New heading from visual editor' in (site/'index.html').read_text())
+            check('Apply Text removed',page.locator('#apply-text').count()==0)
+            frame.locator('h1').fill('Inline live edit');expect(page.locator('#element-text')).to_have_value('Inline live edit');expect(page.locator('#status')).to_have_text('Text autosaved');check('direct preview editing autosaves','Inline live edit' in (site/'index.html').read_text())
+            page.locator('#undo-text').click();expect(frame.locator('h1')).to_have_text('New heading from visual editor');expect(page.locator('#status')).to_have_text('Text autosaved');check('undo restores disk content','New heading from visual editor' in (site/'index.html').read_text())
+            page.locator('#redo-text').click();expect(frame.locator('h1')).to_have_text('Inline live edit');expect(page.locator('#status')).to_have_text('Text autosaved');check('redo restores disk content','Inline live edit' in (site/'index.html').read_text())
+            page.locator('#undo-text').click();expect(frame.locator('h1')).to_have_text('New heading from visual editor');expect(page.locator('#status')).to_have_text('Text autosaved')
+            # A pasted markup fragment is literal text, not an injected element.
+            frame.locator('h1').fill('<b>literal</b>');expect(page.locator('#status')).to_have_text('Text autosaved');check('text markup escaped', '&lt;b&gt;literal&lt;/b&gt;' in (site/'index.html').read_text() and frame.locator('h1 b').count()==0)
+            page.locator('#undo-text').click();expect(frame.locator('h1')).to_have_text('New heading from visual editor');expect(page.locator('#status')).to_have_text('Text autosaved')
             frame.locator('article img').first.click();page.locator('#parent-element').click();page.locator('#clone').click();expect(frame.locator("article")).to_have_count(3);check('duplicate block',frame.locator('article').count()==3)
+            before_manual=(site/'index.html').read_text();frame.locator('h1').fill('Mixed edit stays draft');page.wait_for_timeout(1200);check('text does not accidentally publish structural draft', (site/'index.html').read_text()==before_manual);page.locator('#undo-text').click();expect(frame.locator('h1')).to_have_text('New heading from visual editor');frame.locator('article img').nth(1).click();page.locator('#parent-element').click();
             page.locator('#down').click();expect(frame.locator('article').nth(1)).to_contain_text('Build');check('move block',frame.locator('article').nth(1).inner_text().startswith('Build'))
             page.once('dialog',lambda d:d.accept());page.locator('#delete-block').click();expect(frame.locator("article")).to_have_count(2);check('delete draft block',frame.locator('article').count()==2)
             frame.locator('img').first.click();page.locator('input[data-attribute="alt"]').fill('Updated alt text');page.locator('#apply-attrs').click();expect(frame.locator("img").first).to_have_attribute("alt","Updated alt text");check('attribute edit',frame.locator('img').first.get_attribute('alt')=='Updated alt text')
@@ -124,6 +134,9 @@ def main():
             page.set_viewport_size({'width':390,'height':844});check('mobile editor no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
             page.screenshot(path=str(ROOT.parent/'textolime-mobile-qa.png'),full_page=True)
             page.set_viewport_size({'width':1420,'height':900});page.locator('#visual').click();frame.locator('h1').click();page.screenshot(path=str(ROOT.parent/'textolime-desktop-qa.png'),full_page=True)
+            # Simulate a concurrent edit after the currently loaded hash, never overwrite it.
+            external=(site/'index.html').read_text()+'<!-- external writer -->';(site/'index.html').write_text(external)
+            frame.locator('h1').fill('Conflicting draft');expect(page.locator('#status')).to_contain_text('Not saved: File changed.');check('autosave conflict preserves external file and draft', (site/'index.html').read_text()==external and frame.locator('h1').inner_text()=='Conflicting draft')
             check('no UI runtime errors',not errors);b.close()
       finally:
         server.terminate();server.wait(timeout=5)

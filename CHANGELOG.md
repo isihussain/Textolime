@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0-beta.1 — 2026-12-26
+
+Inline and inspector plain-text editing with live synchronization, 850 ms debounced text autosave, bounded Undo/Redo and keyboard shortcuts. The editor preserves SHA-256 conflict detection and private revision history; pending non-text drafts still require explicit Save. The static demo remains memory-only and resets on reload.
+
 ## 2.0.0-beta.1 — 2026-12-26
 
 Original Textolime brand mark and wordmark, local Font Awesome Free 6.7.2 SVG icons (CC BY 4.0) throughout the editor and demo, and file-type-specific icons. No CDN or added runtime dependency.

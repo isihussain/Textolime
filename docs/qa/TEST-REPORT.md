@@ -13,3 +13,7 @@ The drag/drop tests use browser-generated DataTransfer events; physical mouse dr
 ## 2.0 Beta release check (26 December 2026)
 
 **55 CMS checks + 28 demo checks + 14 update-check unit checks = 97 passed** on PHP 8.4.29 and Chromium 156 headless. The authenticated endpoint rejects anonymous and invalid-CSRF requests; the browser displays a link to the fixed upstream release on a synthetic newer-version fixture, and hides it when current. Stable/beta filtering, tag validation, version ordering, private caching, offline failure/backoff and disabling all network checks tested. The real public GitHub API metadata was retrieved and parsed successfully; the isolated PHP runtime itself had restricted DNS, so live PHP-host HTTPS must be verified separately. No fake future release was published. The live static demo never contacts the release API.
+
+## 2.1 Beta (26 December 2026)
+
+**63 CMS + 32 demo + 14 release-check tests = 109 passed.** Direct preview text input, inspector synchronization without Apply, debounced disk writes, undo/redo persisted, literal markup escaping, manual structural draft isolation and concurrent-file conflict refusal checked. Mobile-width inline and inspector editing passed in Chromium; direct physical iOS/Android, Safari/Firefox and production hosting remain unverified. Static demo still has no writes or persistent browser storage.

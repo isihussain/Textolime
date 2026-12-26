@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /** Notification only: no update package is downloaded, executed or installed. */
 final class Updates {
-    public const VERSION = '2.0.0-beta.1';
+    public const VERSION = '2.1.0-beta.1';
     private const ENDPOINT = 'https://api.github.com/repos/isihussain/Textolime/releases?per_page=30';
     private const RELEASES = 'https://github.com/isihussain/Textolime/releases/tag/';
     private const MAX_BYTES = 1048576;
