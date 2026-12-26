@@ -6,6 +6,8 @@
 
 **Canonical upstream:** [github.com/isihussain/Textolime](https://github.com/isihussain/Textolime)
 
+**[Try the live demo](https://isihussain.github.io/Textolime/)** — edit a fictional landing page with no account. Save changes only in the current tab; refresh to reset. No server or browser persistence. The demo is a static simulation of the PHP editor.
+
 ![Textolime visual editor](docs/qa/desktop.png)
 
 A self-hosted, database-free, visual editor for existing static websites. Install the CMS directory inside an existing site and keep your content as ordinary HTML files. No external application API, cloud subscription, activation key or analytics.
