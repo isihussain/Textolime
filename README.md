@@ -1,4 +1,4 @@
-# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v2.1 Beta
+# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v2.1 Beta 2
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -6,9 +6,11 @@
 
 **Canonical upstream:** [github.com/isihussain/Textolime](https://github.com/isihussain/Textolime)
 
-**[Try the live demo](https://isihussain.github.io/Textolime/)** — edit a fictional landing page with no account. Click and type directly in the landing page or use the text inspector. Text changes automatically apply only in the current tab; refresh to reset. No server or browser persistence. The demo is a static simulation of the PHP editor.
+**[Try the live demo](https://isihussain.github.io/Textolime/)** · **[Download v2.1 Beta 2](https://github.com/isihussain/Textolime/releases/tag/v2.1.0-beta.2)** — edit a fictional landing page with no account. Click and type directly in the landing page or use the text inspector. Text changes automatically apply only in the current tab; refresh to reset. No server or browser persistence. The demo is a static simulation of the PHP editor.
 
-![Textolime visual editor](docs/qa/desktop.png)
+[![Textolime animated demo: direct text editing, autosave, undo, redo and reset](docs/qa/inline-editing.gif)](https://isihussain.github.io/Textolime/)
+
+*11-second recording of the real browser demo; [static screenshot](docs/qa/desktop.png).* All features are free and open source; there is no premium edition or license-key requirement.
 
 A self-hosted, database-free, visual editor for existing static websites. Install the CMS directory inside an existing site and keep your content as ordinary HTML files. No external application API needed for editing, cloud subscription, activation key or analytics. Optional release checks use the public GitHub API.
 
