@@ -1,0 +1,26 @@
+name: Attach hosting ZIP
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  hosting:
+    if: github.repository == 'isihussain/Textolime'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Build and attach the pinned release
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]
+          git clone --depth 1 --branch "$RELEASE_TAG" "https://github.com/$GITHUB_REPOSITORY.git" release
+          cd release
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          package="$(python3 bin/package-hosting.py "$RELEASE_TAG")"
+          sha256sum "$package" > "$package.sha256"
+          gh release upload "$RELEASE_TAG" "$package" "$package.sha256" --repo "$GITHUB_REPOSITORY"

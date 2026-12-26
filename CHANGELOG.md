@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0-beta.3 — 2026-12-26
+
+Ready-to-upload Hosting ZIP and one-time private-key browser setup wizard. Fresh installs require proof of private hosting file access; no default credentials or public setup key. Existing installations cannot be reset by the wizard. Deterministic package builder and release asset workflow added.
+
 ## 2.1.0-beta.2 — 2026-12-26
 
 Versioned JavaScript and stylesheet URLs prevent older cached editor assets from being paired with the updated interface. No editing behavior changes.

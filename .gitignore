@@ -2,3 +2,6 @@ cms/local.php
 *.log
 __pycache__/
 .DS_Store
+
+/Textolime-v*-Hosting.zip
+/Textolime-v*-Hosting.zip.sha256

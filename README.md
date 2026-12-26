@@ -1,4 +1,4 @@
-# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v2.1 Beta 2
+# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v2.1 Beta 3
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -6,7 +6,7 @@
 
 **Canonical upstream:** [github.com/isihussain/Textolime](https://github.com/isihussain/Textolime)
 
-**[Try the live demo](https://isihussain.github.io/Textolime/)** · **[Download v2.1 Beta 2](https://github.com/isihussain/Textolime/releases/tag/v2.1.0-beta.2)** — edit a fictional landing page with no account. Click and type directly in the landing page or use the text inspector. Text changes automatically apply only in the current tab; refresh to reset. No server or browser persistence. The demo is a static simulation of the PHP editor.
+**[Try the live demo](https://isihussain.github.io/Textolime/)** · **[Download ready-to-upload Hosting ZIP](https://github.com/isihussain/Textolime/releases/download/v2.1.0-beta.3/Textolime-v2.1.0-beta.3-Hosting.zip)** · [Release notes](https://github.com/isihussain/Textolime/releases/tag/v2.1.0-beta.3) — edit a fictional landing page with no account. Click and type directly in the landing page or use the text inspector. Text changes automatically apply only in the current tab; refresh to reset. No server or browser persistence. The demo is a static simulation of the PHP editor.
 
 [![Textolime animated demo: direct text editing, autosave, undo, redo and reset](docs/qa/inline-editing.gif)](https://isihussain.github.io/Textolime/)
 
@@ -28,7 +28,18 @@ A self-hosted, database-free, visual editor for existing static websites. Instal
 
 PHP 8.3+ with standard session, filter, hash, JSON and fileinfo capabilities; UTF-8 static files; a web server that supports PHP, HTTPS, and private writable storage **outside the entire document root**. PHP 8.4 is the locally tested version. Linux/Apache and Nginx deployment recipes below require local verification with each hosting provider. No database, Composer, npm, or Node runtime is required for the CMS itself.
 
-## Install (trusted administrator)
+## Easy installation — no terminal required
+
+**Download the Hosting ZIP above, not the automatically generated Source code ZIP.** It contains the complete `textolime/` folder with PHP, local assets, license, and EN/RU installation guides. No database, dependency installation, default password or license key.
+
+1. Back up your existing website. Upload and extract the ZIP into the website's directory using your hosting file manager. It creates `textolime/index.php` and does not replace your website's index file.
+2. Open `https://your-domain.example/textolime/`. The first-run wizard generates a unique key in a dedicated hidden `.textolime-...` private directory one level **above the entire web document root**. It shows the folder name, but never the key.
+3. In your hosting file manager, show hidden files, read `setup-key.txt` inside that private directory, and enter the key plus a new administrator password (14–72 bytes). If PHP cannot create the directory, create the named folder outside public_html with permissions 0700 and access for the PHP service account; then reload. Never place this directory in public_html or set permissions to 777.
+4. Click **Install Textolime** and sign in. The key is invalidated and an existing installation cannot be reset by the wizard.
+
+Requires an HTTPS PHP 8.3+ hosting environment with private writable storage and fileinfo. Configure the web server to prevent public access to `local.php` and `lib/`; only `textolime/index.php` should execute PHP in the editor. Apache rules are bundled; equivalent Nginx rules are below. If your host cannot provide private storage, use the CLI method or contact your hosting provider. Never expose private files. The public release also contains the normal source ZIP for developers; every future release automatically builds a separate Hosting ZIP and SHA-256 checksum.
+
+## CLI installation (alternative, trusted administrator)
 
 1. Back up your existing website first. Copy only `cms/` (rename it, for example, to `editor/`) into the website's document root. Keep this repository, example, test, and installation tools outside the document root.
 2. Make a private parent directory outside the web root, readable/writable only by your site's web-server account. Do not use a shared global PHP user across tenants.
@@ -93,7 +104,7 @@ A new official, published release with a higher semantic version triggers a noti
 - Preview disables scripts, forms and navigation and doesn't execute dynamic layouts or embed video. HTML parsed for visual edits may be normalized by the browser. Raw source mode avoids normalization until a visual edit; back up unusual markup first.
 - Text editing targets leaf elements (no silent replacement of nested markup). Attribute edits are restricted to common non-event attributes; arbitrary editing is available in Source mode for trusted administrators.
 - Images: PNG, JPEG, GIF, WebP; SVG/executable uploads blocked; image limit 8 MiB, static text 2 MiB. File listing is bounded and protected directories/symlinks excluded.
-- Single administrator, no multi-user roles, no arbitrary PHP code editor, no background image editor, no installation wizard, no automatic self-update. No production installation or independent security certification yet. Treat this as a beta release and verify your own hosting environment before use.
+- Single administrator, no multi-user roles, no arbitrary PHP code editor, no background image editor, no automatic self-update. No production installation or independent security certification yet. Treat this as a beta release and verify your own hosting environment before use.
 - A trusted admin can edit site JavaScript and HTML, so the CMS must not be exposed to untrusted editors. Use least-privilege, HTTPS and trusted hosting. The preview does not guarantee identical output on a live site with scripts enabled.
 - The canonical upstream repository is https://github.com/isihussain/Textolime.
 
@@ -106,6 +117,7 @@ php tests/test_updates.php
 php -l bin/install.php
 node --check cms/assets/app.js
 python3 tests/test_cms.py
+python3 tests/test_hosting.py
 ```
 
 The suite uses an isolated demo copy and starts a temporary local PHP server. For browser tests install Python Playwright and matching Chromium, then use `CHROMIUM_BIN` if needed. Set `BROWSER_TEST=0` for HTTP-only tests. Never run it against live sites.

@@ -1,0 +1,33 @@
+TEXTOLIME — READY-TO-UPLOAD HOSTING PACKAGE
+
+1. Back up your existing website. Use PHP 8.3+ with HTTPS and supported
+   private writable storage. Upload and extract this ZIP into the website
+   directory so textolime/index.php is inside a new textolime/ subfolder.
+   Do not overwrite your site's index.php.
+2. Open https://YOUR-DOMAIN/textolime/ in a browser. The setup screen
+   creates a dedicated hidden .textolime-... directory ONE LEVEL ABOVE
+   the entire website document root. It displays that directory name.
+3. In your hosting File Manager (show hidden files), open that private
+   directory and read setup-key.txt. If PHP cannot create it, create the
+   exact folder outside public_html with permissions 0700, allowing the
+   site's PHP account access, then retry the setup page. Never use 777.
+4. Enter the one-time key in the setup form and choose a unique password
+   of 14–72 bytes. Install. The setup key is invalidated; sign in.
+   There is no default password, database, command line, premium or license key.
+5. If your host cannot support private storage, do not expose the key
+   publicly. Ask your hosting provider to enable private writable storage,
+   or use the CLI installer from the source repository instead.
+
+Use an HTTPS-configured PHP host. Disable directory indexes and prevent web
+access to local.php and lib/. Only textolime/index.php should execute PHP
+inside the editor. Apache access rules are bundled; configure equivalent
+rules on Nginx and hosts that ignore .htaccess. PHP uploads and preview
+features require fileinfo. Always keep a separate backup.
+
+UPGRADES: back up the site, textolime folder and private storage. Replace
+application files only; retain the existing local.php and private storage.
+Do not reinstall over an existing installation. Installed releases show
+new-version notices but do not automatically install code.
+
+Official repository and detailed hosting configuration:
+https://github.com/isihussain/Textolime
