@@ -1,4 +1,4 @@
-# Textolime v1.0.0
+# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v1.0.0
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -100,3 +100,6 @@ The suite uses an isolated demo copy and starts a temporary local PHP server. Fo
 ## License and attribution
 
 Apache-2.0. See LICENSE and NOTICE. Keep the required copyright, license and attribution notices with redistributed or modified versions, including the canonical upstream repository URL when it is set in NOTICE. A link in the admin About area is an additional project convention; Apache-2.0 does not require every public website made with the software to advertise the CMS. Do not add a separate advertising clause if your goal is broadly recognized open source.
+
+
+Local Font Awesome Free 6.7.2 icons (CC BY 4.0), with no CDN or external icon requests. The original Textolime logo is included as an SVG.

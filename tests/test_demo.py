@@ -25,6 +25,9 @@ try:
     frame=page.frame_locator('#preview')
     expect(frame.locator('h1')).to_have_text('Space to live well.')
     check('demo opens directly without login',page.locator('#login').is_hidden())
+    check('original local Textolime logo loads',page.locator('.identity img.mark').evaluate('(e)=>e.complete && e.naturalWidth>0'))
+    check('local Font Awesome icon masks render',page.locator('#visual .fa-eye').evaluate('(e)=>getComputedStyle(e).maskImage.startsWith("url(") && e.getBoundingClientRect().width>0'))
+    check('file-specific HTML and CSS icons',page.locator('#files .fa-html5').count()==1 and page.locator('#files .fa-css3-alt').count()==1)
     check('original image loaded',frame.locator('img').first.evaluate('(e)=>e.complete&&e.naturalWidth>0'))
     check('temporary demo notice visible',page.get_by_text('LIVE DEMO',exact=True).is_visible())
     frame.locator('h1').click();page.locator('#element-text').fill('Live demo edited heading');page.locator('#apply-text').click()
@@ -49,6 +52,7 @@ try:
     check('fixture file unchanged', (ROOT/'docs/demo-site/index.html').read_bytes()==original)
     frame.locator('h1').click();page.screenshot(path=str(ROOT.parent/'textolime-demo-desktop.png'),full_page=True)
     page.set_viewport_size({'width':390,'height':844});check('mobile no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'));page.screenshot(path=str(ROOT.parent/'textolime-demo-mobile.png'),full_page=True);frame.locator('h1').click();expect(page.locator('#inspector')).to_be_visible();check('mobile click opens inspector',True);page.locator('#element-text').fill('Mobile demo change');page.locator('#apply-text').click();page.get_by_role('button',name='Save',exact=True).click();expect(page.locator('#status')).to_contain_text('DEMO: changes not saved');check('mobile save is simulated',True);page.get_by_role('button',name='Preview',exact=True).click();expect(frame.locator('h1')).to_have_text('Mobile demo change');check('mobile temporary edit visible',True)
+    page.set_viewport_size({'width':320,'height':700});check('320px mobile no horizontal overflow',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
     check('no uncaught runtime errors',not errors)
     browser.close()
 finally:

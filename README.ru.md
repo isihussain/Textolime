@@ -1,4 +1,4 @@
-# Textolime v1.0.0
+# <img src="cms/assets/brand.svg" width="40" height="40" alt=""> Textolime v1.0.0
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -80,3 +80,6 @@ python3 tests/test_cms.py
 Ссылка на исходный репозиторий также отображается в панели администратора. Apache-2.0 не требует обязательной рекламы CMS на каждом сайте. Вклад сообщества приветствуется: [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md).
 
 Copyright © 2026 Ismayil Huseynov.
+
+
+Локальные иконки Font Awesome Free 6.7.2 (CC BY 4.0) без CDN и внешних запросов. Оригинальный логотип Textolime включён в формате SVG.

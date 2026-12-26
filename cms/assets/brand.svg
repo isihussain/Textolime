@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Textolime</title>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="#b7ef64"/>
+<path d="M17 15h27v7H34v27h-8V22h-9z" fill="#172029"/>
+<path d="M46 30h5v19H39v-6h7z" fill="#172029"/>
+<path d="M42 15h9v9h-6v-3h-3z" fill="#fff" opacity=".75"/>
+</svg>

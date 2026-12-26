@@ -1,4 +1,5 @@
 'use strict';
+function makeIcon(name){const icon=document.createElement('span');icon.className='fa-icon fa-'+name;icon.setAttribute('aria-hidden','true');return icon}
 const $=id=>document.getElementById(id);
 const state={csrf:'',files:[],path:null,sha:null,saved:'',draft:'',doc:null,selected:null,mode:'visual',dirty:false,swapFrom:null};
 const sourceRoot=new URL('../',location.href);
@@ -36,7 +37,7 @@ function renderFiles(){
  const q=$('search').value.toLowerCase();$('files').replaceChildren();
  for(const f of state.files.filter(f=>f.path.toLowerCase().includes(q))){
   const btn=document.createElement('button');btn.className='file'+(f.path===state.path?' selected':'');btn.title=f.path;
-  const icon=document.createElement('span');icon.className='file-icon';icon.textContent=f.kind==='image'?'▧':htmlFile(f.path)?'◇':'≡';
+  const icon=makeIcon(f.kind==='image'?'file-image':htmlFile(f.path)?'html5':/\.css$/i.test(f.path)?'css3-alt':/\.js$/i.test(f.path)?'js':/\.(json|xml)$/i.test(f.path)?'file-code':'file-lines');icon.classList.add('file-icon');
   const name=document.createElement('span');name.textContent=f.path;btn.append(icon,name);
   btn.onclick=()=>run(()=>openFile(f));$('files').append(btn);
  }
@@ -175,8 +176,8 @@ $('history').onclick=()=>run(async()=>{await showHistory();$('history-dialog').s
 $('close-history').onclick=()=>$('history-dialog').close();
 async function showHistory(){
  const list=(await api('history')).revisions;$('revisions').replaceChildren();if(!list.length)$('revisions').textContent='No recorded changes yet.';
- let session=null;for(const rev of list){if(session!==rev.session){session=rev.session;const h=document.createElement('h3');h.textContent='Session '+session.slice(0,14);const point=session;const rb=document.createElement('button');rb.textContent='Restore session start';rb.onclick=()=>run(async()=>{if(!leaveDraft()||!confirm('Restore all files changed during this session? Later changes will block the operation.'))return;const r=await api('restore-session',{session:point});resetAfterRestore();await refresh();await showHistory();notice('Restored '+r.restored+' files')});$('revisions').append(h,rb)}
-  const row=document.createElement('div');row.className='revision';const summary=document.createElement('span');summary.textContent=rev.time+' · '+rev.action+' · '+rev.path;const b=document.createElement('button');b.textContent='Restore previous';b.onclick=()=>run(async()=>{if(!leaveDraft()||!confirm('Restore the version before this change?'))return;const current=await api('info',{path:rev.path});await api('restore',{id:rev.id,sha:current.sha});resetAfterRestore();await refresh();await showHistory();notice('Restored revision')});row.append(summary,b);$('revisions').append(row)}
+ let session=null;for(const rev of list){if(session!==rev.session){session=rev.session;const h=document.createElement('h3');h.textContent='Session '+session.slice(0,14);const point=session;const rb=document.createElement('button');rb.append(makeIcon('arrow-rotate-left'),document.createTextNode(' Restore session start'));rb.onclick=()=>run(async()=>{if(!leaveDraft()||!confirm('Restore all files changed during this session? Later changes will block the operation.'))return;const r=await api('restore-session',{session:point});resetAfterRestore();await refresh();await showHistory();notice('Restored '+r.restored+' files')});$('revisions').append(h,rb)}
+  const row=document.createElement('div');row.className='revision';const summary=document.createElement('span');summary.textContent=rev.time+' · '+rev.action+' · '+rev.path;const b=document.createElement('button');b.append(makeIcon('clock-rotate-left'),document.createTextNode(' Restore previous'));b.onclick=()=>run(async()=>{if(!leaveDraft()||!confirm('Restore the version before this change?'))return;const current=await api('info',{path:rev.path});await api('restore',{id:rev.id,sha:current.sha});resetAfterRestore();await refresh();await showHistory();notice('Restored revision')});row.append(summary,b);$('revisions').append(row)}
 }
 function resetAfterRestore(){state.dirty=false;state.path=null;state.doc=null;state.saved=state.draft='';select(null);$('filename').textContent='Choose a page';$('visual-area').hidden=true;$('source-area').hidden=true;$('empty').hidden=false;$('empty').textContent='Revision restored. Open a file again.';dirty()}
 run(init);
