@@ -1,0 +1,2 @@
+# Contributing
+Contributions to the independent source are welcome under Apache-2.0. Preserve the required LICENSE and NOTICE. Forks may modify, redistribute and extend the software according to the license. Reference the canonical upstream repository at https://github.com/isihussain/Textolime. Do not import proprietary Textolite source, assets or third-party code without compatible licensing. Make changes in feature branches, add regression tests and explain security impact.

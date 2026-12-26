@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(local\.php|\.ht.*)$">
+  Require all denied
+</FilesMatch>

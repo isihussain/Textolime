@@ -1,0 +1,2 @@
+# Security policy
+This is the first public release; deployment-specific validation is still required. Do not use for production before independent security review and deployment-specific tests. The editor assumes one highly trusted site administrator. Report vulnerabilities privately to the repository administrator through the original repository; never include credentials, personal data or production secrets in public issues.
