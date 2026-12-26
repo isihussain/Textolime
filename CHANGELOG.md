@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0-beta.2 — 2026-12-26
+
+Versioned JavaScript and stylesheet URLs prevent older cached editor assets from being paired with the updated interface. No editing behavior changes.
+
 ## 2.1.0-beta.1 — 2026-12-26
 
 Inline and inspector plain-text editing with live synchronization, 850 ms debounced text autosave, bounded Undo/Redo and keyboard shortcuts. The editor preserves SHA-256 conflict detection and private revision history; pending non-text drafts still require explicit Save. The static demo remains memory-only and resets on reload.

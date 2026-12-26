@@ -17,3 +17,5 @@ The drag/drop tests use browser-generated DataTransfer events; physical mouse dr
 ## 2.1 Beta (26 December 2026)
 
 **63 CMS + 32 demo + 14 release-check tests = 109 passed.** Direct preview text input, inspector synchronization without Apply, debounced disk writes, undo/redo persisted, literal markup escaping, manual structural draft isolation and concurrent-file conflict refusal checked. Mobile-width inline and inspector editing passed in Chromium; direct physical iOS/Android, Safari/Firefox and production hosting remain unverified. Static demo still has no writes or persistent browser storage.
+
+Beta 2: versioned JavaScript/CSS URLs added after observing a stale browser cache on the live Pages demo. No editing behavior changes.
